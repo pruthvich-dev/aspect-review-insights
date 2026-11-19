@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# project data and secrets
+data/
+*.jsonl
+*.jsonl.gz
+*.parquet
+.env
+keys/
+mlruns/
