@@ -1,0 +1,12 @@
+{
+  "product_types": {
+    "vacuums": "Home & Kitchen > Vacuums & Floor Care > Vacuums",
+    "coffee_makers": "Home & Kitchen > Kitchen & Dining > Coffee, Tea & Espresso > Coffee Makers",
+    "blenders": "Home & Kitchen > Kitchen & Dining > Small Appliances > Blenders"
+  },
+  "paths": {
+    "raw_reviews": "data/raw/Home_and_Kitchen.jsonl.gz",
+    "raw_meta": "data/raw/meta_Home_and_Kitchen.jsonl.gz",
+    "clean_dir": "data/clean"
+  }
+}
