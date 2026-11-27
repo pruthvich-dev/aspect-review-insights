@@ -1,0 +1,3 @@
+# Data pipeline (src/data)
+pyspark==3.5.*
+isal
