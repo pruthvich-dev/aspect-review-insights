@@ -1,4 +1,4 @@
-# Data pipeline (Role A)
+# Data pipeline
 
 ## clean_job.py
 Cleans the raw Amazon Reviews 2023 Home and Kitchen files and keeps the product types listed in `config.json`.
