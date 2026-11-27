@@ -18,15 +18,21 @@ spark-submit --driver-memory 4g src/data/clean_job.py \
   --out <path>/clean
 ```
 
+## make_samples.py
+Builds the shared samples from the cleaned Parquet (they don't overlap):
+- `dev_sample`: 50,000 random reviews per product type (Parquet), for building and testing code.
+- `label_pool`: 3,000 reviews per product type (CSV, one per type), 600 per star rating, only reviews with 15+ words. Used for LLM labeling and hand labeling. A keyword top-up for rare aspects is added once aspect lists are final.
+
+```bash
+spark-submit --driver-memory 4g src/data/make_samples.py --clean <path>/clean --out <path>/samples
+```
+
 ## exploration/
-One-off scripts used to choose product types and build the first raw sample. Run in this order from a working folder:
+One-off scripts used to choose the product types (the counts in `docs/DATA.md`). Run in this order from a working folder:
 
 | Script | What it does | Output |
 | --- | --- | --- |
 | `meta_explore.py <meta.jsonl.gz>` | Counts products per category path | `category_counts.tsv`, `meta_slim.tsv` |
 | `count_reviews.py <reviews.jsonl.gz>` | Counts reviews per product | `reviews_per_asin.tsv` |
 | `by_type.py` | Reviews and products per candidate product type | printed table |
-| `sample_reviews.py <reviews.jsonl.gz>` | Random sample of 20,000 reviews per product type | `reservoir.pkl` |
-| `write_sample.py <meta.jsonl.gz>` | Writes the sample as CSVs plus matching products | `raw_sample/*.csv` |
 
-`review_id` in the raw sample uses the same formula as `clean_job.py`, so labels made on the sample match the cleaned data.

@@ -227,7 +227,6 @@ __marimo__/
 *.tsv
 *.pkl
 clean/
-raw_sample/
 *.jsonl
 *.jsonl.gz
 *.parquet
