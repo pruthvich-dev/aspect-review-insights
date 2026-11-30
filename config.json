@@ -10,7 +10,30 @@
     "clean_dir": "data/clean"
   },
   "labeling": {
+    "model": "claude-haiku-5-5",
+    "aspects": {
+      "coffee_makers": [
+        "brew_quality",
+        "temperature",
+        "durability",
+        "ease_of_use",
+        "ease_of_cleaning",
+        "leaking",
+        "value"
+      ],
+      "vacuums": [],
+      "blenders": [
+        "blending_performance",
+        "durability",
+        "ease_of_use",
+        "ease_of_cleaning",
+        "noise_level",
+        "capacity_size",
+        "value"
+      ]
+    },
     "prompt_versions": {
+      "coffee_makers": "coffee_makers_v1",
       "blenders": "blenders_v1"
     }
   }
