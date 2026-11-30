@@ -8,5 +8,10 @@
     "raw_reviews": "data/raw/Home_and_Kitchen.jsonl.gz",
     "raw_meta": "data/raw/meta_Home_and_Kitchen.jsonl.gz",
     "clean_dir": "data/clean"
+  },
+  "labeling": {
+    "prompt_versions": {
+      "blenders": "blenders_v1"
+    }
   }
 }
