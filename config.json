@@ -8,5 +8,16 @@
     "raw_reviews": "data/raw/Home_and_Kitchen.jsonl.gz",
     "raw_meta": "data/raw/meta_Home_and_Kitchen.jsonl.gz",
     "clean_dir": "data/clean"
+  },
+  "labeling": {
+    "model": "claude-haiku-5-5",
+    "aspects": {
+      "coffee_makers": ["brew_quality", "temperature", "durability", "ease_of_use", "ease_of_cleaning", "leaking", "value"],
+      "vacuums": [],
+      "blenders": []
+    },
+    "prompt_versions": {
+      "coffee_makers": "coffee_makers_v1"
+    }
   }
 }

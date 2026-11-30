@@ -1,3 +1,9 @@
 # Data pipeline (src/data)
 pyspark==3.5.*
 isal
+
+# Labeling (src/labeling)
+anthropic>=2.14,<3
+python-dotenv
+pandas
+pyarrow
