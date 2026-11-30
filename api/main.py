@@ -5,7 +5,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 
-DATA_PATH = Path(__file__).parents[1] / "data" / "mock_products.json"
+DATA_PATH = Path(__file__).parent / "mock_products.json"
 with DATA_PATH.open() as file:
     PRODUCT_RESULTS = json.load(file)
 

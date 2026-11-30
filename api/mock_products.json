@@ -1,0 +1,72 @@
+[
+  {
+    "rank": 1,
+    "product_id": "BLENDER-A",
+    "product_name": "Blender A",
+    "product_type": "blender",
+    "aspect": "noise",
+    "positive_percentage": 92.0,
+    "mention_count": 850,
+    "review_excerpt": "Very quiet while running."
+  },
+  {
+    "rank": 2,
+    "product_id": "BLENDER-B",
+    "product_name": "Blender B",
+    "product_type": "blender",
+    "aspect": "noise",
+    "positive_percentage": 84.0,
+    "mention_count": 1200,
+    "review_excerpt": "Quieter than my previous blender."
+  },
+  {
+    "rank": 3,
+    "product_id": "BLENDER-C",
+    "product_name": "Blender C",
+    "product_type": "blender",
+    "aspect": "noise",
+    "positive_percentage": 76.0,
+    "mention_count": 640,
+    "review_excerpt": "Works well, but it makes some noise."
+  },
+  {
+    "rank": 1,
+    "product_id": "VACUUM-A",
+    "product_name": "Vacuum A",
+    "product_type": "vacuum",
+    "aspect": "suction",
+    "positive_percentage": 94.0,
+    "mention_count": 910,
+    "review_excerpt": "Excellent suction on both carpet and hardwood."
+  },
+  {
+    "rank": 2,
+    "product_id": "VACUUM-B",
+    "product_name": "Vacuum B",
+    "product_type": "vacuum",
+    "aspect": "suction",
+    "positive_percentage": 87.0,
+    "mention_count": 730,
+    "review_excerpt": "Good suction for everyday cleaning."
+  },
+  {
+    "rank": 1,
+    "product_id": "COFFEE-A",
+    "product_name": "Coffee Maker A",
+    "product_type": "coffee_maker",
+    "aspect": "ease_of_cleaning",
+    "positive_percentage": 90.0,
+    "mention_count": 560,
+    "review_excerpt": "The removable parts make it very easy to clean."
+  },
+  {
+    "rank": 2,
+    "product_id": "COFFEE-B",
+    "product_name": "Coffee Maker B",
+    "product_type": "coffee_maker",
+    "aspect": "ease_of_cleaning",
+    "positive_percentage": 81.0,
+    "mention_count": 410,
+    "review_excerpt": "Cleaning is manageable but takes some time."
+  }
+]
