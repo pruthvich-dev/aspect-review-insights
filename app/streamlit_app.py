@@ -1,10 +1,16 @@
+import json
 import os
+from pathlib import Path
 
 import requests
 import streamlit as st
 
 
 API_URL = os.getenv("REVIEW_API_URL", "http://localhost:8000")
+
+ROOT = Path(__file__).resolve().parents[1]
+CONFIG = json.loads((ROOT / "config.json").read_text())
+PRODUCT_TYPES = list(CONFIG["product_types"].keys())
 
 st.set_page_config(page_title="Amazon Review Insights", page_icon="🔎", layout="wide")
 
@@ -94,12 +100,12 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-product_type = st.selectbox("Product type", ["blender", "vacuum", "coffee_maker"])
+product_type = st.selectbox("Product type", PRODUCT_TYPES)
 
 aspect_options = {
-    "blender": ["noise"],
-    "vacuum": ["suction"],
-    "coffee_maker": ["ease_of_cleaning"],
+    "blenders": ["noise"],
+    "vacuums": ["suction"],
+    "coffee_makers": ["ease_of_cleaning"],
 }
 aspect = st.selectbox("Aspect", aspect_options[product_type])
 

@@ -13,7 +13,7 @@ app = FastAPI(title="Amazon Review Insights API", version="0.1.0")
 
 
 class ReviewRequest(BaseModel):
-    product_type: str = Field(..., examples=["blender"])
+    product_type: str = Field(..., examples=["blenders"])
     review_text: str = Field(..., min_length=3)
 
 
@@ -47,15 +47,15 @@ def get_products(product_type: str, aspect: str):
 def score_review(request: ReviewRequest):
     text = request.review_text.lower()
 
-    if request.product_type == "blender" and any(
+    if request.product_type == "blenders" and any(
         word in text for word in ["loud", "noise", "noisy"]
     ):
         result = {"aspect": "noise", "sentiment": "negative", "confidence": 0.91}
-    elif request.product_type == "vacuum" and any(
+    elif request.product_type == "vacuums" and any(
         word in text for word in ["suction", "powerful", "strong"]
     ):
         result = {"aspect": "suction", "sentiment": "positive", "confidence": 0.88}
-    elif request.product_type == "coffee_maker" and any(
+    elif request.product_type == "coffee_makers" and any(
         word in text for word in ["clean", "cleaning", "wash"]
     ):
         result = {
