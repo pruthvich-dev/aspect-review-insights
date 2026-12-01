@@ -18,7 +18,7 @@
     },
     "prompt_versions": {
       "coffee_makers": "coffee_makers_v1",
-      "vacuums": "vacuums_v1"
+      "vacuums": "vacuums_v2"
     }
   },
   "training": {
