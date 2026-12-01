@@ -13,11 +13,12 @@
     "model": "claude-haiku-5-5",
     "aspects": {
       "coffee_makers": ["brew_quality", "temperature", "durability", "ease_of_use", "ease_of_cleaning", "leaking", "value"],
-      "vacuums": [],
+      "vacuums": ["cleaning_performance", "durability", "battery_life", "ease_of_use", "ease_of_cleaning", "noise_level", "value"],
       "blenders": []
     },
     "prompt_versions": {
-      "coffee_makers": "coffee_makers_v1"
+      "coffee_makers": "coffee_makers_v1",
+      "vacuums": "vacuums_v1"
     }
   }
 }
