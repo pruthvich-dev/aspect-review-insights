@@ -27,6 +27,16 @@ Builds the shared samples from the cleaned Parquet (they don't overlap):
 spark-submit --driver-memory 4g src/data/make_samples.py --clean <path>/clean --out <path>/samples
 ```
 
+## make_topup.py
+Adds keyword-matched reviews to `label_pool` for rare aspects. An aspect is rare when its keywords (in `aspect_keywords.json`) appear in fewer than 15% of the random label_pool reviews. For each rare aspect, 300 matching reviews are added from the full cleaned data (15+ words, not already in label_pool or dev_sample). The LLM still decides the labels.
+
+A `sample_source` column marks each row as `random` or `topup_<aspect>`. Use only `random` rows when measuring how often aspects are mentioned.
+
+```bash
+spark-submit --driver-memory 4g src/data/make_topup.py --clean <path>/clean \
+  --label-pool <path>/label_pool --dev-sample <path>/dev_sample --out <path>/label_pool_topup
+```
+
 ## exploration/
 One-off scripts used to choose the product types (the counts in `docs/DATA.md`). Run in this order from a working folder:
 

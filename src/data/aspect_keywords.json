@@ -1,0 +1,26 @@
+{
+ "coffee_makers": {
+  "brew_quality": ["taste","flavor","strong","weak","bitter","grounds"],
+  "temperature": ["hot","lukewarm","warm","cold","temperature"],
+  "durability": ["broke","stopped working","died","lasted"],
+  "ease_of_use": ["easy to use","program","buttons","settings"],
+  "ease_of_cleaning": ["clean","descale","rinse","wash"],
+  "leaking": ["leak","drip","spill","overflow","puddle"],
+  "value": ["price","worth","money","overpriced"]},
+ "blenders": {
+  "blending_performance": ["smooth","chunks","ice","crush","frozen","powerful"],
+  "durability": ["broke","stopped working","burned out","cracked","lasted"],
+  "ease_of_use": ["easy to use","buttons","settings","assemble"],
+  "ease_of_cleaning": ["clean","wash","dishwasher","rinse"],
+  "noise_level": ["loud","quiet","noise","noisy"],
+  "capacity_size": ["size","small","big","capacity","oz","jar"],
+  "value": ["price","worth","money","overpriced"]},
+ "vacuums": {
+  "cleaning_performance": ["suction","picks up","pet hair","carpet","debris"],
+  "durability": ["broke","stopped working","died","lasted"],
+  "battery_life": ["battery","charge","run time","minutes"],
+  "ease_of_use": ["lightweight","heavy","maneuver","handle","swivel"],
+  "ease_of_cleaning": ["empty","bin","filter","clog","tangle"],
+  "noise_level": ["loud","quiet","noise","noisy"],
+  "value": ["price","worth","money","overpriced"]}
+}
