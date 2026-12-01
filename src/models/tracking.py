@@ -1,4 +1,6 @@
 """MLflow logging and model registration. MLflow is imported only when tracking is on."""
+import os
+from importlib import metadata
 from pathlib import Path
 
 CANDIDATE_METRICS = ["macro_f1", "macro_precision", "macro_recall", "neutral_f1", "neutral_recall",
@@ -13,8 +15,20 @@ class NoTracking:
         return None
 
 
+def model_requirements():
+    """The packages needed to load the saved model.
+
+    They are listed here on purpose: otherwise MLflow works them out by loading the
+    model again in a second process, which starts Spark a second time and uses a
+    lot of memory.
+    """
+    return [f"{name}=={metadata.version(name)}" for name in ["pyspark", "numpy"]]
+
+
 class MlflowTracking:
     def __init__(self, settings, root, product_type, run_name):
+        # MLflow sends usage statistics unless this is set. A value you set yourself is kept.
+        os.environ.setdefault("MLFLOW_DISABLE_TELEMETRY", "true")
         try:
             import mlflow
             import mlflow.spark
@@ -64,7 +78,8 @@ class MlflowTracking:
             # A model in which no aspect passed is logged but not registered.
             register = self.register and not paused and bool(chosen["passed_aspects"])
             name = f"{self.product_type}_aspects" if register else None
-            info = self.mlflow.spark.log_model(model, "model", registered_model_name=name)
+            info = self.mlflow.spark.log_model(model, "model", registered_model_name=name,
+                                               pip_requirements=model_requirements())
         if register:
             client = self.mlflow.MlflowClient()
             version = max(int(v.version) for v in client.search_model_versions(f"name='{name}'"))

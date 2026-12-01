@@ -13,7 +13,7 @@ Everyone uses this same template for their own product type. Each product is tra
 | `config.json` under `training`: `split`, `features`, `grids`, `selection`, `holdout_mode` | Your aspect list under `labeling.aspects` |
 | The three algorithms, 12 settings each per aspect | Your reviews, LLM labels and held-out review ids (file paths, and `holdout_set` if your file's `set` values differ) |
 | Splitting method (strict holdout, about 15% test, 3 product-based folds, seed 303). Your reviews and counts will differ | `--run-name` and `--speed-input` |
-| Metrics, selection rules and output columns | `--no-mlflow` (use it until MLflow is tested) |
+| Metrics, selection rules and output columns | `--no-mlflow` if you have not installed the MLflow packages |
 
 - **Use the label pool that has the `sample_source` column** (the version with keyword top-ups), and label all its rows, random and top-up. See "Keyword top-up reviews" below.
 - Labeling is a separate step: it also needs your own prompt file and prompt version (see `src/labeling/README.md`).
@@ -46,7 +46,7 @@ Benchmark, select and train. Replace `<reviews>` with the speed input:
 ```bash
 python src/models/train.py --product-type coffee_makers --run-name v1 --speed-input <reviews>
 ```
-`--no-mlflow` trains without MLflow. The full grid with 7 aspects is 756 cross-validation fits, plus final fits. It can take a long time, especially Linear SVC.
+MLflow is on by default and needs the packages under "MLflow" in `requirements.txt`; `--no-mlflow` trains without it. The default store is on your own machine (`data/mlflow/`), so teammates cannot see it unless `training.mlflow.tracking_uri` points to a shared server. The full grid with 7 aspects is 756 cross-validation fits, plus final fits. It can take a long time, especially Linear SVC.
 
 ## Data and features
 - The held-out reviews are removed first. `holdout_mode: products` (default) also removes every review of those products; `reviews` removes only the listed ones. Repeats of a held-out text are removed in both modes.
@@ -106,13 +106,14 @@ With MLflow on, every setting's cross-validation scores are logged, and the fina
 - Speed is measured on one machine, with the input cached, after one warm-up, as the median of 3 runs in rotating order. It does not include reading input or writing output, and does not predict a cluster.
 
 ## Scoring
-Use `src/eval/score_reviews.py`. **In your own code, load the model with `spark_pipeline.load_model`, not `PipelineModel.load`:** PySpark forgets a Linear SVC column name when loading, and `load_model` restores it. `confidence` is the probability of the predicted class (reliability not checked); empty for Linear SVC. PySpark's OneVsRest scores through Python functions, so a model containing Linear SVC needs Python workers.
+Use `src/eval/score_reviews.py`. **In your own code, load the saved folder with `spark_pipeline.load_model`, not `PipelineModel.load`.** If you load through MLflow, pass the result through `spark_pipeline.restore_columns(mlflow.spark.load_model(uri))`. PySpark forgets a Linear SVC column name when loading; without this, a Linear SVC model cannot score. `confidence` is the probability of the predicted class (reliability not checked); empty for Linear SVC. PySpark's OneVsRest scores through Python functions, so a model containing Linear SVC needs Python workers.
 
 ## Status
 Tested on 2026-11-30 on one laptop with PySpark 3.5.8, Python 3.13 and Java 17, using made-up data, 3 aspects and a smaller grid.
 - Passed: selection rules, scoring math, strict holdout and folds, test rows kept out of selection, saved-model scoring (including Linear SVC), scored output, evaluation and cost calculations. The Spark checks passed across two runs: the first stopped on a mistake in one test, and the unfinished checks were then run on its saved model, with no change to the code in `src/`.
 - Keyword top-up handling was added afterwards. Passed: split-rule checks without Spark, then the real training command on made-up data with top-ups (2 aspects, one setting per algorithm, a 2-core Spark session). The earlier, larger Spark checks were not rerun after this change.
 - Memory and disk: on an 8 GB Mac with little free disk, Spark runs using all cores twice came close to filling the disk (likely swap). Check free space before a large run.
-- Registration logic was checked with a fake MLflow only. **Real MLflow logging and registration have never run:** use `--no-mlflow` until they are tested.
+- **MLflow (local store only):** tested with `mlflow-skinny` 3.18.0 on made-up data (2 aspects, one setting per algorithm, 2 cores), with the selected algorithm forced to cover both paths. Passed: cross-validation runs and final run recorded; registration with pass status tags; the registered model reloads with the same predictions; with Linear SVC the final model is logged and registration pauses; a Linear SVC model loaded through MLflow works after `restore_columns`. Not tested: a shared tracking server, a `did_not_pass` tag with real MLflow, the full grid, or real data. An earlier attempt stopped for low disk space; the passing run came after listing the model's packages in the code and freeing disk space.
+- The code turns MLflow's usage reporting off unless `MLFLOW_DISABLE_TELEMETRY` is already set.
 - Not yet run: real labels, the full 12-setting grid, all 7 aspects with the current selection code, or a cluster.
 - The automated tests are not in the repo yet.

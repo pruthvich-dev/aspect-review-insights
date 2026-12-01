@@ -177,18 +177,26 @@ def combine(feature_model, heads):
     return PipelineModel(stages=list(feature_model.stages) + [s for head in heads for s in head])
 
 
-def load_model(path):
-    """Load a saved combined model. Always use this instead of PipelineModel.load.
+def restore_columns(model):
+    """Repair a loaded combined model that contains Linear SVC.
 
     PySpark (seen in 3.5.8) forgets OneVsRestModel's raw-prediction column name
-    when loading, so a model containing Linear SVC would fail to score. The name
-    is restored from the two-class models, which keep it.
+    when loading, so scoring fails. The name is restored from the two-class
+    models, which keep it. Harmless for other models.
     """
-    model = PipelineModel.load(str(path))
     for stage in model.stages:
         if isinstance(stage, OneVsRestModel):
             stage._set(rawPredictionCol=stage.models[0].getRawPredictionCol())
     return model
+
+
+def load_model(path):
+    """Load a saved combined model. Use this instead of PipelineModel.load.
+
+    For a model loaded another way, such as mlflow.spark.load_model, pass the
+    result to restore_columns.
+    """
+    return restore_columns(PipelineModel.load(str(path)))
 
 
 def to_scored(df, aspects, model_version):
