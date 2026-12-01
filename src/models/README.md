@@ -11,7 +11,7 @@ Everyone uses this same template for their own product type. Each product is tra
 | --- | --- |
 | The same code version (note your Git commit with your results) | `--product-type`: `coffee_makers`, `vacuums` or `blenders` (exactly these names) |
 | `config.json` under `training`: `split`, `features`, `grids`, `selection`, `holdout_mode` | Your aspect list under `labeling.aspects` |
-| The three algorithms, 12 settings each per aspect | Your reviews, LLM labels and held-out review ids (file paths, and `holdout_set` if your file's `set` values differ) |
+| The three algorithms, 6 settings each per aspect | Your reviews, LLM labels and held-out review ids (file paths, and `holdout_set` if your file's `set` values differ) |
 | Splitting method (strict holdout, about 15% test, 3 product-based folds, seed 303). Your reviews and counts will differ | `--run-name` and `--speed-input` |
 | Metrics, selection rules and output columns | `--no-mlflow` if you have not installed the MLflow packages |
 
@@ -46,7 +46,7 @@ Benchmark, select and train. Replace `<reviews>` with the speed input:
 ```bash
 python src/models/train.py --product-type coffee_makers --run-name v1 --speed-input <reviews>
 ```
-MLflow is on by default and needs the packages under "MLflow" in `requirements.txt`; `--no-mlflow` trains without it. The default store is on your own machine (`data/mlflow/`), so teammates cannot see it unless `training.mlflow.tracking_uri` points to a shared server. The full grid with 7 aspects is 756 cross-validation fits, plus final fits. It can take a long time, especially Linear SVC.
+MLflow is on by default and needs the packages under "MLflow" in `requirements.txt`; `--no-mlflow` trains without it. The default store is on your own machine (`data/mlflow/`), so teammates cannot see it unless `training.mlflow.tracking_uri` points to a shared server. The full grid with 7 aspects is 378 cross-validation fits, plus final fits. It can take a long time, especially Linear SVC.
 
 ## Data and features
 - The held-out reviews are removed first. `holdout_mode: products` (default) also removes every review of those products; `reviews` removes only the listed ones. Repeats of a held-out text are removed in both modes.
@@ -72,7 +72,15 @@ MLflow is on by default and needs the packages under "MLflow" in `requirements.t
 - Training class counts include top-ups, so they differ from the validation counts.
 
 ## Selection rules (fixed before the benchmark; code in `selection.py`)
-Logistic Regression (multinomial), Naive Bayes and Linear SVC (OneVsRest) use the same features, folds and **12 settings per aspect each**, including 3 class-weight strengths (0 = none, 0.5, 1 = balanced). Equal settings does not mean equal computing time. 1 point = 0.01 macro-F1.
+Logistic Regression (multinomial), Naive Bayes and Linear SVC (OneVsRest) use the same features, folds and **6 settings per aspect each**, including 3 class-weight strengths (0 = none, 0.5, 1 = balanced). Equal settings does not mean equal computing time. 1 point = 0.01 macro-F1.
+
+| Algorithm | Values tried, each with all 3 class-weight strengths |
+| --- | --- |
+| Logistic Regression | `regParam` 0.01 and 0.1; elastic net 0 (L2 only) |
+| Naive Bayes | smoothing 0.5 and 1 |
+| Linear SVC | `regParam` 0.01 and 0.1 |
+
+The grid was reduced from 12 settings each to save training time. **Report this as a limitation:** a dropped value might have scored better, and with two strength values, every chosen setting is at one end of its range.
 
 Scores are computed on the pooled out-of-fold predictions. Macro-F1 averages the four classes that have at least one true example, so every model is averaged over the same classes; absent classes are shown in the tables.
 
@@ -115,5 +123,5 @@ Tested on 2026-11-30 on one laptop with PySpark 3.5.8, Python 3.13 and Java 17, 
 - Memory and disk: on an 8 GB Mac with little free disk, Spark runs using all cores twice came close to filling the disk (likely swap). Check free space before a large run.
 - **MLflow (local store only):** tested with `mlflow-skinny` 3.18.0 on made-up data (2 aspects, one setting per algorithm, 2 cores), with the selected algorithm forced to cover both paths. Passed: cross-validation runs and final run recorded; registration with pass status tags; the registered model reloads with the same predictions; with Linear SVC the final model is logged and registration pauses; a Linear SVC model loaded through MLflow works after `restore_columns`. Not tested: a shared tracking server, a `did_not_pass` tag with real MLflow, the full grid, or real data. An earlier attempt stopped for low disk space; the passing run came after listing the model's packages in the code and freeing disk space.
 - The code turns MLflow's usage reporting off unless `MLFLOW_DISABLE_TELEMETRY` is already set.
-- Not yet run: real labels, the full 12-setting grid, all 7 aspects with the current selection code, or a cluster.
+- Not yet run: real labels, the full 6-setting grid, all 7 aspects with the current selection code, or a cluster.
 - The automated tests are not in the repo yet.
