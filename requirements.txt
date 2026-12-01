@@ -7,3 +7,6 @@ anthropic>=2.14,<3
 python-dotenv
 pandas
 pyarrow
+
+# Training (src/models); also needs Java 17
+numpy

@@ -30,6 +30,8 @@ In `data/labeling/outputs/<product_type>/<run_name>/`: `labels.csv` (one row per
 2. Write `prompts/<prompt_version>.md` with a definition and made-up examples for each aspect (see `coffee_makers_v1.md`).
 3. Preview, then test on a few reviews before a full run.
 
-`prompts/common_v1.md` holds the rules shared by all product types. Its rule 9 lists things that are not aspects; check that it suits your type.
+`prompts/common_v1.md` holds the rules shared by all product types. Rule 9 lists things that are not aspects unless one of your type's aspects covers them (for example, size comments belong to a capacity or size aspect).
+
+`labels.csv` records only your product's prompt version, not changes to the common rules. After the common rules change, bump your version before relabeling: copy your prompt file to the new name (for example `blenders_v2.md`) and update `prompt_versions` in `config.json`. Keep final training labels from one agreed prompt. A changed prompt does not reuse cached answers, so relabeling costs again.
 
 `make_pilot_ids.py` expects the hand-labeling sheet id files in `data/labeling/`.
