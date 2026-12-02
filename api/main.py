@@ -4,8 +4,17 @@ import json
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
+from api.model_runtime import score_review as score_real_review
 
-DATA_PATH = Path(__file__).parent / "mock_products.json"
+
+
+
+DATA_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "data"
+    / "summary"
+    / "product_aspect_summary.json"
+)
 with DATA_PATH.open() as file:
     PRODUCT_RESULTS = json.load(file)
 
@@ -33,7 +42,7 @@ def get_products(product_type: str, aspect: str):
     if not results:
         raise HTTPException(
             status_code=404,
-            detail=f"No mock results available for {product_type}/{aspect}",
+            detail=f"No ranked results available for {product_type}/{aspect}",
         )
 
     return {
@@ -42,33 +51,15 @@ def get_products(product_type: str, aspect: str):
         "results": results,
     }
 
-
 @app.post("/score-review")
 def score_review(request: ReviewRequest):
-    text = request.review_text.lower()
-
-    if request.product_type == "blenders" and any(
-        word in text for word in ["loud", "noise", "noisy"]
-    ):
-        result = {"aspect": "noise", "sentiment": "negative", "confidence": 0.91}
-    elif request.product_type == "vacuums" and any(
-        word in text for word in ["suction", "powerful", "strong"]
-    ):
-        result = {"aspect": "suction", "sentiment": "positive", "confidence": 0.88}
-    elif request.product_type == "coffee_makers" and any(
-        word in text for word in ["clean", "cleaning", "wash"]
-    ):
-        result = {
-            "aspect": "ease_of_cleaning",
-            "sentiment": "positive",
-            "confidence": 0.86,
-        }
-    else:
-        result = {"aspect": "unknown", "sentiment": "not_mentioned", "confidence": 0.50}
-
-    return {
-        "product_type": request.product_type,
-        "review_text": request.review_text,
-        **result,
-        "model_version": "mock-model-v1",
-    }
+    try:
+        return score_real_review(
+            product_type=request.product_type,
+            review_text=request.review_text,
+        )
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Model scoring failed: {exc}",
+        ) from exc

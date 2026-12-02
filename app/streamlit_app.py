@@ -103,9 +103,33 @@ st.markdown(
 product_type = st.selectbox("Product type", PRODUCT_TYPES)
 
 aspect_options = {
-    "blenders": ["noise"],
-    "vacuums": ["suction"],
-    "coffee_makers": ["ease_of_cleaning"],
+    "vacuums": [
+        "cleaning_performance",
+        "durability",
+        "battery_life",
+        "ease_of_use",
+        "ease_of_cleaning",
+        "noise_level",
+        "value",
+    ],
+    "coffee_makers": [
+        "brew_quality",
+        "temperature",
+        "durability",
+        "ease_of_use",
+        "ease_of_cleaning",
+        "leaking",
+        "value",
+    ],
+    "blenders": [
+        "blending_performance",
+        "durability",
+        "ease_of_use",
+        "ease_of_cleaning",
+        "noise_level",
+        "capacity_size",
+        "value",
+    ],
 }
 aspect = st.selectbox("Aspect", aspect_options[product_type])
 
@@ -167,22 +191,52 @@ if st.button("Score review"):
         response = requests.post(
             f"{API_URL}/score-review",
             json={"product_type": product_type, "review_text": review_text},
-            timeout=10,
+            timeout=120,
         )
 
         if response.ok:
             result = response.json()
+            predictions = result["predictions"]
+            mentioned = [
+                prediction
+                for prediction in predictions
+                if prediction["sentiment"] != "not_mentioned"
+            ]
+
             st.success("Review scored successfully")
-            c1, c2, c3 = st.columns(3)
-            with c1:
-                st.markdown('<div class="result-label">Detected aspect</div>', unsafe_allow_html=True)
-                st.markdown(f'<div class="result-value">{result["aspect"].replace("_", " ").title()}</div>', unsafe_allow_html=True)
-            with c2:
-                st.markdown('<div class="result-label">Sentiment</div>', unsafe_allow_html=True)
-                st.markdown(f'<div class="result-value">{result["sentiment"].replace("_", " ").title()}</div>', unsafe_allow_html=True)
-            with c3:
-                st.markdown('<div class="result-label">Confidence</div>', unsafe_allow_html=True)
-                st.markdown(f'<div class="result-value">{result["confidence"]:.0%}</div>', unsafe_allow_html=True)
+
+            if mentioned:
+                display_rows = []
+
+                for prediction in mentioned:
+                    confidence = prediction["confidence"]
+
+                    display_rows.append(
+                        {
+                            "Aspect": prediction["aspect"]
+                            .replace("_", " ")
+                            .title(),
+                            "Sentiment": prediction["sentiment"]
+                            .replace("_", " ")
+                            .title(),
+                            "Confidence": (
+                                "Not available"
+                                if confidence is None
+                                else f"{confidence:.0%}"
+                            ),
+                        }
+                    )
+
+                st.dataframe(
+                    display_rows,
+                    use_container_width=True,
+                    hide_index=True,
+                )
+            else:
+                st.info("No supported aspect was detected in this review.")
+
+            st.caption(f"Model: {result['model_version']}")
+
             with st.expander("View detailed model response"):
                 st.json(result)
         else:
