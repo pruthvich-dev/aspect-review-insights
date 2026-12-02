@@ -17,7 +17,7 @@
       "blenders": []
     },
     "prompt_versions": {
-      "coffee_makers": "coffee_makers_v1"
+      "coffee_makers": "coffee_makers_v2"
     }
   },
   "training": {
