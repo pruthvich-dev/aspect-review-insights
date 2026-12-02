@@ -8,5 +8,34 @@
     "raw_reviews": "data/raw/Home_and_Kitchen.jsonl.gz",
     "raw_meta": "data/raw/meta_Home_and_Kitchen.jsonl.gz",
     "clean_dir": "data/clean"
+  },
+  "labeling": {
+    "model": "claude-haiku-5-5",
+    "aspects": {
+      "coffee_makers": ["brew_quality", "temperature", "durability", "ease_of_use", "ease_of_cleaning", "leaking", "value"],
+      "vacuums": [],
+      "blenders": []
+    },
+    "prompt_versions": {
+      "coffee_makers": "coffee_makers_v2"
+    }
+  },
+  "training": {
+    "product_type": "coffee_makers",
+    "reviews_path": "data/label_pool/{product_type}.csv",
+    "labels_path": "data/labeling/outputs/{product_type}/full/labels.csv",
+    "holdout_ids_path": "data/labeling/sheet_ids_do_not_edit.csv",
+    "holdout_set": "answer_key_120",
+    "holdout_mode": "products",
+    "output_dir": "data/models",
+    "split": {"test": 0.15, "folds": 3, "seed": 303},
+    "features": {"text_weighting": "tfidf", "ngram_max": 2, "metadata": false, "min_df": 2, "vocab_size": 20000},
+    "grids": {
+      "logistic_regression": {"reg_param": [0.01, 0.1], "elastic_net": [0.0], "weight_strength": [0.0, 0.5, 1.0]},
+      "naive_bayes": {"smoothing": [0.5, 1.0], "weight_strength": [0.0, 0.5, 1.0]},
+      "linear_svc": {"reg_param": [0.01, 0.1], "weight_strength": [0.0, 0.5, 1.0]}
+    },
+    "selection": {"family_tie": 0.01, "setting_tie": 0.005, "speed_tie": 0.10, "speed_repeats": 3, "exception_margin": 0.03, "exception_min_folds": 2},
+    "mlflow": {"enabled": true, "tracking_uri": "sqlite:///data/mlflow/mlflow.db", "experiment": "aspect-sentiment", "register": true}
   }
 }
