@@ -37,6 +37,19 @@ spark-submit --driver-memory 4g src/data/make_topup.py --clean <path>/clean \
   --label-pool <path>/label_pool --dev-sample <path>/dev_sample --out <path>/label_pool_topup
 ```
 
+## build_summary.py
+Builds the product x aspect table the API and app read, from the scored output of every product type scored so far (`data/scored/<product_type>/full_v1/scored`). Rerun it after each new product is scored.
+
+```
+python src/data/build_summary.py --reviews <clean>/reviews --products <clean>/products
+```
+
+- `positive_percentage` = positive / (positive + negative + neutral) mentions x 100. Only products with at least 50 mentions of an aspect are ranked (`--min-mentions`).
+- `rank`: highest `positive_percentage` first; ties go to more mentions.
+- Quotes: the top 3 positive reviews for that product and aspect, by model confidence where the model gives one, otherwise (Linear SVC) by helpful votes, then most recent. `quote_rule` says which. Each excerpt is cut around the first aspect keyword from `aspect_keywords.json`.
+- Caveat: rankings are only as good as the scored labels. For vacuums, the model over-predicts some aspect mentions (noise_level most, with 25% mention precision against the LLM labels on the test set), so some quotes are not about the aspect and noise_level rankings are the least reliable.
+- Output: `data/summary/product_aspect_summary.json`, one record per product and aspect: `rank, product_id, product_name, product_type, aspect, positive_percentage, mention_count, review_excerpt, review_excerpts, quote_review_ids, quote_rule, positive_count, negative_count, neutral_count, avg_stars, rating_number, store, price, model_version`.
+
 ## exploration/
 One-off scripts used to choose the product types (the counts in `docs/DATA.md`). Run in this order from a working folder:
 
