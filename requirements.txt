@@ -11,7 +11,8 @@ pyarrow
 # Training (src/models); also needs Java 17
 numpy
 
-# MLflow tracking and registry (src/models). Not needed with --no-mlflow
-mlflow-skinny==3.18.0
+# MLflow tracking, local UI, and model artifacts
+# Training may still use --no-mlflow when MLflow logging is not required
+mlflow==3.18.0
 sqlalchemy
 alembic

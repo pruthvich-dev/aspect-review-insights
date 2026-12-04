@@ -1,0 +1,25 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: aspect-review-api
+    ports:
+      - "8000:8000"
+    environment:
+      SPARK_LOCAL_IP: 127.0.0.1
+    volumes:
+      - ./data/models:/app/data/models:ro
+      - ./data/summary:/app/data/summary:ro
+
+  streamlit:
+    build:
+      context: .
+      dockerfile: Dockerfile.streamlit
+    container_name: aspect-review-streamlit
+    ports:
+      - "8501:8501"
+    environment:
+      REVIEW_API_URL: "http://api:8000"
+    depends_on:
+      - api
