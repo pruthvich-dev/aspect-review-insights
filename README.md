@@ -267,10 +267,10 @@ Future improvements include:
 
 DATA 226 Big Data and Warehouse, Team 5, San José State University, Fall 2026.
 
-| Member | Shared work | Product type owned end to end |
-| --- | --- | --- |
-| Pruthvi Chullikana House ([@pruthvich-dev](https://github.com/pruthvich-dev)) | Data pipeline (Spark cleaning, samples), full-scale scoring, product summary table, checks, Airflow DAG | Vacuums |
-| Sayali Rao ([@SayaliiR](https://github.com/SayaliiR)) | LLM labeling and Spark MLlib training tools | Coffee makers |
-| Divija Puli ([@diviiinity](https://github.com/diviiinity)) | FastAPI service, Streamlit app, Docker and MLflow setup | Blenders |
+| Member | Work |
+| --- | --- |
+| Pruthvi Chullikana House ([@pruthvich-dev](https://github.com/pruthvich-dev)) | Data pipeline (Spark cleaning, samples), full-scale scoring, product summary table, checks, Airflow DAG |
+| Sayali Rao ([@SayaliiR](https://github.com/SayaliiR)) | LLM labeling and Spark MLlib training tools |
+| Divija Puli ([@diviiinity](https://github.com/diviiinity)) | FastAPI service, Streamlit app, Docker and MLflow setup |
 
-Each member owned one product type from its aspects and labeling prompt through LLM labeling, model training and the hand check.
+Each member also owned one product type end to end, from its aspects and labeling prompt through LLM labeling, model training and the hand check: vacuums (Pruthvi), coffee makers (Sayali) and blenders (Divija).
