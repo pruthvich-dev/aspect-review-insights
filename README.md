@@ -24,6 +24,27 @@ The end-to-end pipeline is:
 8. Rank products.
 9. Serve results through FastAPI and Streamlit.
 
+## Results at a Glance
+
+| | |
+| --- | --- |
+| Raw data | 67.4M Home and Kitchen reviews (Amazon Reviews 2023) |
+| Reviews scored | 2.36M clean reviews across 3 product types |
+| Aspect ratings produced | 16.5M (7 aspects per product type) |
+| Reviews labeled by the LLM | about 10,500 |
+| Scoring time | about 7 minutes on one 8-core laptop (Spark local mode) |
+| LLM cost | about $2 of labeling, vs about $385 and 10 days to label every review with the LLM |
+
+Test macro F1 (average across 7 aspects, on products held out from training):
+
+| Product type | Linear SVC (selected) | Majority baseline |
+| --- | --- | --- |
+| Vacuums | 0.49 | 0.21 |
+| Coffee makers | 0.46 | 0.21 |
+| Blenders | 0.48 | 0.21 |
+
+Product rankings correlate positively with average star ratings for all 21 aspects (Spearman 0.06 to 0.80).
+
 ## Project Components
 
 - `src/data/` - data cleaning and preparation
@@ -33,6 +54,34 @@ The end-to-end pipeline is:
 - `dags/` - Airflow pipeline
 - `api/` - FastAPI service
 - `app/` - Streamlit frontend
+
+## Dataset
+
+[Amazon Reviews 2023](https://amazon-reviews-2023.github.io/) (McAuley Lab, UC San Diego), Home and Kitchen category:
+
+- `Home_and_Kitchen.jsonl.gz`: 67.4M reviews (8.3 GB compressed)
+- `meta_Home_and_Kitchen.jsonl.gz`: 3.7M products (3.0 GB compressed)
+
+| Product type | Raw reviews | After cleaning |
+| --- | --- | --- |
+| Vacuums | 1,130,233 | 1,118,589 |
+| Coffee makers | 890,318 | 880,985 |
+| Blenders | 367,586 | 363,611 |
+
+Raw and processed data are not stored in Git. See [`docs/DATA.md`](docs/DATA.md) for how to download the raw files and [`src/data/README.md`](src/data/README.md) for the cleaning job and samples.
+
+## Setup
+
+- Python 3.11 (PySpark 3.5 does not work on Python 3.14)
+- Java 17 (required by Spark)
+
+```bash
+python3.11 -m venv .venv311
+.venv311/bin/pip install -r requirements.txt
+cp .env.example .env   # add ANTHROPIC_API_KEY only if you run LLM labeling
+```
+
+The Docker demo below needs only Docker Desktop and the saved model artifacts.
 
 ## Demo Artifacts
 
@@ -213,3 +262,15 @@ Future improvements include:
 - Improving performance for weak aspects
 - Adding more product categories
 - Deploying the application to a cloud environment
+
+## Team
+
+DATA 226 Big Data and Warehouse, Team 5, San José State University, Fall 2026.
+
+| Member | Work |
+| --- | --- |
+| Pruthvi Chullikana House ([@pruthvich-dev](https://github.com/pruthvich-dev)) | Data pipeline (Spark cleaning, samples), full-scale scoring, product summary table, checks, Airflow DAG |
+| Sayali Rao ([@SayaliiR](https://github.com/SayaliiR)) | LLM labeling and Spark MLlib training tools |
+| Divija Puli ([@diviiinity](https://github.com/diviiinity)) | FastAPI service, Streamlit app, Docker and MLflow setup |
+
+Each member also owned one product type end to end, from its aspects and labeling prompt through LLM labeling, model training and the hand check: vacuums (Pruthvi), coffee makers (Sayali) and blenders (Divija).
