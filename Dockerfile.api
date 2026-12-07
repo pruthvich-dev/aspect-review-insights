@@ -10,7 +10,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends openjdk-17-jre-
 WORKDIR /app
 
 COPY requirements.txt .
-COPY role_c/requirements.txt /tmp/role_c-requirements.txt
 
 RUN pip install --no-cache-dir "pyspark==3.5.10" pandas pyarrow numpy fastapi uvicorn requests streamlit
 
