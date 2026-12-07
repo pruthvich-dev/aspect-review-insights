@@ -148,13 +148,18 @@ data/mlflow/mlflow.db
 Start the MLflow dashboard with:
 
 ```bash
-.venv311/bin/mlflow ui --backend-store-uri sqlite:///data/mlflow/mlflow.db --host 127.0.0.1 --port 5000
+.venv311/bin/mlflow ui \
+  --backend-store-uri sqlite:///data/mlflow/mlflow.db \
+  --host 127.0.0.1 \
+  --port 5001 \
+  --allowed-hosts "*" \
+  --cors-allowed-origins "http://localhost:5001,http://127.0.0.1:5001"
 ```
 
 Open the dashboard at:
 
 ```text
-http://127.0.0.1:5000
+http://127.0.0.1:5001
 ```
 
 The MLflow experiments are:
